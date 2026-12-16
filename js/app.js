@@ -10,6 +10,7 @@ import * as atividades from './views/atividades.js';
 import * as calendario from './views/calendario.js';
 import * as clientes from './views/clientes.js';
 import * as projetos from './views/projetos.js';
+import * as modelosBriefing from './views/modelos-briefing.js';
 import * as equipe from './views/equipe.js';
 import * as financas from './views/financas.js';
 import * as criacao from './views/criacao.js';
@@ -30,6 +31,7 @@ const ROTAS = [
   { rota: 'calendario', nome: 'Calendário', modulo: 'tarefas', icone: 'calendario', view: calendario },
   { rota: 'clientes', nome: 'Clientes', modulo: 'clientes', icone: 'clientes', view: clientes },
   { rota: 'projetos', nome: 'Projetos', modulo: 'projetos', icone: 'projetos', view: projetos },
+  { rota: 'briefings', nome: 'Modelos de briefing', modulo: 'projetos', icone: 'briefing', view: modelosBriefing },
   { rota: 'criacao', nome: 'Criação', modulo: 'criacao', icone: 'criacao', view: criacao },
   { rota: 'execucao', nome: 'Execução', modulo: null, icone: 'execucao', view: execucao, mostrar: (s) => pode(s, 'execucao', 'ver') || execucao.temGravacao(estado) },
   { rota: 'horas', nome: 'Horas', modulo: null, icone: 'horas', view: horas },

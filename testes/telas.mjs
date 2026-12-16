@@ -103,7 +103,7 @@ await teste('Site envia a política de segurança (CSP) do Netlify', async () =>
 });
 
 await teste('Admin: sistema abre e mostra o menu completo', async () => {
-  igual(await menu(), ['Visão geral', 'Atividades', 'Calendário', 'Clientes', 'Projetos', 'Criação', 'Execução', 'Horas', 'Materiais', 'Orçamentos', 'Produtos', 'Fornecedores', 'Equipamentos', 'Finanças', 'Apresentações', 'Equipe e acessos'], 'menu');
+  igual(await menu(), ['Visão geral', 'Atividades', 'Calendário', 'Clientes', 'Projetos', 'Modelos de briefing', 'Criação', 'Execução', 'Horas', 'Materiais', 'Orçamentos', 'Produtos', 'Fornecedores', 'Equipamentos', 'Finanças', 'Apresentações', 'Equipe e acessos'], 'menu');
 });
 
 for (const rota of ['visao-geral', 'atividades', 'calendario', 'clientes', 'projetos', 'criacao', 'execucao', 'horas', 'materiais', 'financas', 'apresentacoes', 'equipe', 'sobre']) {
@@ -205,11 +205,39 @@ await teste('Cliente: o que já foi digitado continua lá ao abrir de novo', asy
   igual(await cliente.inputValue('[name=s1p1]'), 'Padaria do Bairro', 'rascunho');
 });
 
+await teste('Admin: edita as perguntas do link que o cliente ainda não respondeu', async () => {
+  await ir('projetos');
+  await p.click('tr[data-id]:has-text("Cardápio novo")');
+  await p.click('[data-editar-briefing]');
+  await p.waitForSelector('#ed-secoes .ed-secao');
+  confere((await p.inputValue('#ed-titulo')).includes('Briefing de marca'), 'título não veio');
+  await p.fill('#ed-titulo', 'Briefing da Padaria');
+  await p.locator('.ed-secao[data-s="0"] [data-acao=mais-pergunta]').click();
+  const nova = p.locator('.ed-secao[data-s="0"] .ed-pergunta').last();
+  await nova.locator('[data-campo=pergunta]').fill('Qual o pão mais vendido?');
+  await nova.locator('[data-campo=tipo]').selectOption('escolha_unica');
+  await p.click('#salvar-editor'); await p.waitForTimeout(100);
+  confere((await p.textContent('#erro-editor')).includes('opções'), 'aceitou escolha sem opções');
+  await p.locator('.ed-secao[data-s="0"] .ed-pergunta').last().locator('[data-campo=opcoes]').fill('Francês\nIntegral\nDe queijo');
+  await p.click('#salvar-editor'); await p.waitForTimeout(250);
+  confere((await p.locator('.briefing-item b').textContent()).includes('Briefing da Padaria'), 'título não mudou na lista');
+  igual(await p.locator('.briefing-item .link-briefing').inputValue(), linkDoBriefing, 'o link mudou');
+  await fecharModal();
+});
+
+await teste('Cliente: vê as perguntas novas no mesmo link, sem perder o que digitou', async () => {
+  await cliente.reload(); await cliente.waitForSelector('#form-briefing');
+  confere((await cliente.textContent('h1')).includes('Briefing da Padaria'), 'título antigo');
+  confere(await cliente.locator('.opcao:has-text("De queijo")').count(), 'pergunta nova não apareceu');
+  igual(await cliente.inputValue('[name=s1p1]'), 'Padaria do Bairro', 'rascunho');
+});
+
 await teste('Cliente: preenche e envia o briefing', async () => {
   await cliente.fill('[name=s1p2]', 'Dona Rosa');
   await cliente.fill('[name=s1p3]', 'rosa@padaria.com · (14) 99999-0000');
   await cliente.check('[name=s1p7][value="Marca nova"]');
   await cliente.fill('[name=s2p1]', '<img src=x onerror="window.__xssBriefing=1">Pão quentinho');
+  await cliente.check('.opcao:has-text("Integral") input');
   await cliente.click('#enviar-briefing');
   await cliente.waitForSelector('h1:has-text("Briefing enviado")');
 });
@@ -232,10 +260,99 @@ await teste('Admin: recebe aviso, o projeto sai de pendente e as respostas apare
   await p.waitForSelector('[data-ver-respostas]');
   await p.click('[data-ver-respostas]'); await p.waitForTimeout(150);
   const texto = await p.locator('.respostas-briefing').textContent();
-  confere(texto.includes('Dona Rosa') && texto.includes('Marca nova'), 'respostas não aparecem');
+  confere(texto.includes('Dona Rosa') && texto.includes('Marca nova') && texto.includes('Integral'), 'respostas não aparecem');
+  confere(!(await p.locator('[data-editar-briefing]').count()), 'briefing respondido ainda pode ser editado');
   confere(texto.includes('<img src=x'), 'código do cliente não aparece como texto');
   confere(!(await p.evaluate(() => window.__xssBriefing)), 'código do cliente rodou');
   await fecharModal(); await fecharModal();
+});
+
+// ---------- Modelos de briefing ----------
+await teste('Admin: tela "Modelos de briefing" lista os modelos que já existiam', async () => {
+  await ir('briefings');
+  const texto = await p.textContent('.tabela.modelos-briefing');
+  confere(texto.includes('Briefing de marca') && texto.includes('Briefing de programa ao vivo'), 'modelos não aparecem');
+  confere(texto.includes('perguntas'), 'sem contagem de perguntas');
+});
+
+await teste('Admin: cria um modelo novo com seções e perguntas', async () => {
+  await p.click('#novo-modelo');
+  await p.waitForSelector('#ed-secoes .ed-secao');
+  await p.click('#salvar-editor'); await p.waitForTimeout(80);
+  confere((await p.textContent('#erro-editor')).includes('título'), 'aceitou sem título');
+  await p.fill('#ed-titulo', 'Briefing de evento — LOOK');
+  await p.fill('#ed-descricao', 'Conte do seu evento.');
+  await p.fill('.ed-secao[data-s="0"] .ed-titulo-secao', 'O evento');
+  await p.locator('.ed-pergunta').first().locator('[data-campo=pergunta]').fill('Data do evento');
+  await p.locator('.ed-pergunta').first().locator('[data-campo=tipo]').selectOption('data');
+  await p.locator('.ed-pergunta').first().locator('[data-campo=obrigatoria]').check();
+  await p.click('[data-acao=mais-secao]');
+  await p.fill('.ed-secao[data-s="1"] .ed-titulo-secao', 'Clima');
+  const q = p.locator('.ed-secao[data-s="1"] .ed-pergunta').first();
+  await q.locator('[data-campo=pergunta]').fill('Quanto o evento é formal?');
+  await q.locator('[data-campo=tipo]').selectOption('escala_1_5');
+  await p.locator('.ed-secao[data-s="1"] [data-campo=rotulo0]').fill('Nada');
+  await p.locator('.ed-secao[data-s="1"] [data-campo=rotulo1]').fill('Muito');
+  await p.click('[data-acao=mais-secao]');
+  await p.click('.ed-secao[data-s="2"] [data-acao=tirar-secao]');
+  igual(await p.locator('.ed-secao').count(), 2, 'seção vazia não saiu');
+  await p.click('.ed-secao[data-s="1"] [data-acao=subir-secao]');
+  igual(await p.inputValue('.ed-secao[data-s="0"] .ed-titulo-secao'), 'Clima', 'seção não subiu');
+  await p.screenshot({ path: join(CAPTURAS, 'modelo-briefing-editor.png') });
+  await p.click('#salvar-editor'); await p.waitForTimeout(250);
+  confere(!(await p.locator('.modal').count()), 'modelo não salvou');
+  confere((await p.textContent('.tabela.modelos-briefing')).includes('Briefing de evento'), 'modelo novo não aparece');
+});
+
+await teste('Admin: duplica e muda um modelo; modelo fora da lista some ao gerar link', async () => {
+  await p.click('tr[data-id=marca] [data-duplicar]');
+  await p.waitForSelector('#ed-secoes .ed-secao');
+  igual(await p.inputValue('#ed-titulo'), 'Briefing de marca — LOOK (cópia)', 'título da cópia');
+  await p.locator('#ed-ativo').uncheck();
+  await p.click('#salvar-editor'); await p.waitForTimeout(250);
+  confere((await p.locator('tr.inativo').textContent()).includes('(cópia)'), 'cópia não ficou fora da lista');
+  await p.click('tr[data-id=ao_vivo]');
+  await p.fill('#ed-titulo', 'Briefing de live — LOOK');
+  await p.click('#salvar-editor'); await p.waitForTimeout(250);
+  confere((await p.textContent('tr[data-id=ao_vivo]')).includes('Briefing de live'), 'mudança não salvou');
+  await ir('projetos');
+  await p.click('tr[data-id=p-lotus]');
+  await p.waitForSelector('#modelo-briefing');
+  const opcoesModelo = await p.locator('#modelo-briefing option').allTextContents();
+  confere(opcoesModelo.includes('Briefing de evento — LOOK') && opcoesModelo.includes('Briefing de live — LOOK'), `modelos na lista: ${opcoesModelo}`);
+  confere(!opcoesModelo.some((t) => t.includes('(cópia)')), 'modelo fora da lista aparece');
+  await fecharModal();
+});
+
+await teste('Cliente: link gerado do modelo novo mostra as perguntas dele', async () => {
+  await ir('projetos');
+  await p.click('tr[data-id=p-lotus]');
+  await p.waitForSelector('#modelo-briefing');
+  await p.selectOption('#modelo-briefing', { label: 'Briefing de evento — LOOK' });
+  await p.click('#gerar-briefing');
+  await p.waitForSelector('.briefing-item .link-briefing');
+  const link = await p.locator('.briefing-item .link-briefing').last().inputValue();
+  await fecharModal();
+  await cliente.goto(link); await cliente.waitForSelector('#form-briefing');
+  confere((await cliente.textContent('h1')).includes('Briefing de evento'), 'título');
+  const texto = await cliente.textContent('#form-briefing');
+  confere(texto.includes('Clima') && texto.includes('Data do evento') && texto.includes('Muito'), 'perguntas não aparecem');
+  igual(await cliente.locator('input[type=date]').count(), 1, 'campo de data');
+  // Volta o projeto a "não precisa", para os próximos testes.
+  await ir('projetos');
+  await p.click('tr[data-id=p-lotus]');
+  await p.click('.briefing-item:has-text("Briefing de evento") [data-apagar-briefing]');
+  await p.click('.briefing-item:has-text("Briefing de evento") [data-apagar-briefing]');
+  await p.waitForTimeout(200);
+  await p.selectOption('[name=briefing]', 'dispensado');
+  await p.click('#salvar'); await p.waitForTimeout(250);
+});
+
+await teste('Admin: apaga modelo', async () => {
+  await ir('briefings');
+  await p.click('tr.inativo');
+  await p.click('#apagar-modelo'); await p.click('#apagar-modelo'); await p.waitForTimeout(250);
+  igual(await p.locator('tr.inativo').count(), 0, 'modelo não saiu');
 });
 
 await teste('Projeto com briefing pendente mostra alerta no cartão e na tarefa (sem travar)', async () => {
@@ -640,7 +757,17 @@ await teste('Admin: troca a senha de acesso (Enter salva, sem pôr a senha no en
 await comoUsuario('u-marina');
 
 await teste('Gerente: menu sem Equipe e acessos', async () => {
-  igual(await menu(), ['Visão geral', 'Atividades', 'Calendário', 'Clientes', 'Projetos', 'Criação', 'Horas', 'Finanças', 'Apresentações'], 'menu');
+  igual(await menu(), ['Visão geral', 'Atividades', 'Calendário', 'Clientes', 'Projetos', 'Modelos de briefing', 'Criação', 'Horas', 'Finanças', 'Apresentações'], 'menu');
+});
+
+await teste('Gerente: muda modelo de briefing, mas não apaga', async () => {
+  await ir('briefings');
+  await p.click('tr[data-id=marca]');
+  await p.waitForSelector('#ed-secoes .ed-secao');
+  confere(!(await p.locator('#apagar-modelo').count()), 'gerente vê o botão Apagar');
+  await p.fill('#ed-descricao', 'Apresentação revisada pela gerente.');
+  await p.click('#salvar-editor'); await p.waitForTimeout(250);
+  confere(!(await p.locator('.modal').count()), 'não salvou');
 });
 
 await teste('Gerente: recebeu o aviso da menção', async () => {

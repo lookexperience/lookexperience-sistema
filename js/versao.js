@@ -2,6 +2,19 @@
 // entrada no topo desta lista; a tela "Sobre o sistema" mostra tudo.
 export const HISTORICO = [
   {
+    versao: '0.13.0',
+    data: '2026-12-16',
+    titulo: 'Modelos de briefing editáveis',
+    itens: [
+      'Nova tela "Modelos de briefing" (no menu, logo abaixo de Projetos): mudar perguntas, criar modelos novos e duplicar um modelo para adaptar, sem mexer no código',
+      'Editor com seções e perguntas: resposta curta, parágrafo, escolha única, múltipla escolha (com opção "Outro"), escala de 1 a 5 e data; marcar obrigatória, subir, descer e tirar',
+      'Modelo pode sair da lista sem ser apagado ("Aparece na lista ao gerar link de briefing")',
+      'Na janela do projeto, link que o cliente ainda não respondeu ganha o botão "Editar perguntas": o link continua o mesmo e o cliente vê as perguntas novas',
+      'Briefing já respondido continua travado: ninguém da equipe muda perguntas nem respostas',
+      'Quem edita projetos cria e muda modelos; quem apaga projetos apaga modelos',
+    ],
+  },
+  {
     versao: '0.12.0',
     data: '2026-11-26',
     titulo: 'Materiais, conversa do projeto e registro de horas',

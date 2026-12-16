@@ -5,6 +5,8 @@ import { pode, podeVerTarefa, podeEditarTarefa, temAlgumAcesso, responsaveisDe }
 import { chaveDia } from './util.js';
 import { conferirArquivo, novoIdAnexo, conferirArquivoPeca, conferirLinkPeca, conferirArquivoMaterial } from './anexos.js';
 import { TABELA } from './orcamento-tabela.js';
+import { MODELOS_BRIEFING } from './briefing-modelos.js';
+import { conferirSecoes } from './views/briefing-editor.js';
 
 export const modo = 'demo';
 const CHAVE = 'look-sistema-demo-v4';
@@ -122,7 +124,7 @@ function semente() {
         pagamento: 'Pix ou cartão.', prazo: '', revisoes: '', incluso: '', naoIncluso: '', obs: '', mostrarAceite: true, responsavel: 'Pablo Caetano · LOOK', cnpj: '68.954.688/0001-82', contatoLook: '' },
       total_unico: 3000, total_mensal: 1599.99, criado_por: pablo, criado_em: agora, atualizado_em: agora },
   ];
-  return { perfis, permissoes, clientes, projetos, tarefas, comentarios, avisos, anexos: [], briefings: [], lancamentos, notas: {}, orcamentos, ...cadastrosIniciais(pablo, rafa, agora), ...pecasIniciais(pablo, marina, agora), gravacoes: gravacoesIniciais(pablo, rafa, agora),
+  return { perfis, permissoes, clientes, projetos, tarefas, comentarios, avisos, anexos: [], briefings: [], briefing_modelos: modelosBriefingIniciais(pablo, agora), lancamentos, notas: {}, orcamentos, ...cadastrosIniciais(pablo, rafa, agora), ...pecasIniciais(pablo, marina, agora), gravacoes: gravacoesIniciais(pablo, rafa, agora),
     materiais: [
       { id: novoId(), titulo: 'Logo LOOK (todas as versões)', categoria: 'logos', cliente_id: null, descricao: 'Versões preta e branca, horizontal e assinatura.', caminho: 'demo/logo.png', link: '', nome: 'logo-look.png', tipo: 'image/png', tamanho: 24000, criado_por: pablo, criado_em: agora },
       { id: novoId(), titulo: 'Modelo de contrato de prestação de serviço', categoria: 'modelos', cliente_id: null, descricao: '', caminho: null, link: 'https://docs.google.com/', nome: '', tipo: '', tamanho: 0, criado_por: pablo, criado_em: agora },
@@ -179,6 +181,12 @@ function gravacoesIniciais(pablo, rafa, agora) {
 }
 
 // Peças de exemplo da Criação. Na demonstração o arquivo é uma imagem do próprio sistema.
+// Igual ao banco: começa com os modelos de marca e de programa ao vivo.
+function modelosBriefingIniciais(pablo, agora) {
+  return Object.values(MODELOS_BRIEFING).map((m, i) => ({ id: m.id, titulo: m.titulo, descricao: m.descricao, secoes: structuredClone(m.secoes),
+    ativo: true, ordem: (i + 1) * 10, criado_por: pablo, criado_em: agora, atualizado_em: agora }));
+}
+
 function pecasIniciais(pablo, marina, agora) {
   const pc = (id, projeto_id, titulo, tipo, status, extra = {}) => ({ id, projeto_id, titulo, tipo, status, descricao: '', responsavel_id: marina, prazo: diaRelativo(3),
     token: novoToken(), criado_por: pablo, criado_em: agora, atualizado_em: agora, ...extra });
@@ -206,7 +214,7 @@ export async function iniciar() {
   } catch { /* sem armazenamento */ }
   for (const t of banco?.tarefas ?? []) t.responsaveis ??= t.responsavel_id ? [t.responsavel_id] : [];
   for (const p of banco?.projetos ?? []) p.briefing ??= 'dispensado';
-  if (banco) { banco.briefings ??= []; banco.lancamentos ??= []; banco.notas ??= {}; banco.orcamentos ??= []; banco.produtos ??= produtosIniciais(new Date().toISOString()); banco.fornecedores ??= []; banco.equipamentos ??= []; banco.pecas ??= []; banco.peca_versoes ??= []; banco.arquivosPecas ??= {}; banco.gravacoes ??= []; banco.materiais ??= []; banco.arquivosMateriais ??= {}; banco.mensagens ??= []; banco.horas ??= []; }
+  if (banco) { banco.briefings ??= []; banco.briefing_modelos ??= modelosBriefingIniciais(null, new Date().toISOString()); banco.lancamentos ??= []; banco.notas ??= {}; banco.orcamentos ??= []; banco.produtos ??= produtosIniciais(new Date().toISOString()); banco.fornecedores ??= []; banco.equipamentos ??= []; banco.pecas ??= []; banco.peca_versoes ??= []; banco.arquivosPecas ??= {}; banco.gravacoes ??= []; banco.materiais ??= []; banco.arquivosMateriais ??= {}; banco.mensagens ??= []; banco.horas ??= []; }
   if (banco && !banco.gravacoes.some((x) => x.equipamentos.length)) {
     const camera = banco.equipamentos.find((e) => e.categoria === 'Câmera');
     if (camera && banco.gravacoes[0]) banco.gravacoes[0].equipamentos = [camera.id];
@@ -252,6 +260,7 @@ function visivel(tabela, linha, s) {
     case 'avisos': return linha.usuario_id === eu;
     case 'anexos': return banco.projetos.some((p) => p.id === linha.projeto_id && visivel('projetos', p, s));
     case 'briefings': return pode(s, 'projetos', 'ver') && banco.projetos.some((p) => p.id === linha.projeto_id && visivel('projetos', p, s));
+    case 'briefing_modelos': return pode(s, 'projetos', 'ver');
     // Pessoal: só o dono, nem o admin. Empresa: permissão "financeiro".
     case 'lancamentos': return linha.escopo === 'pessoal' ? linha.dono_id === eu && s.perfil.ativo : pode(s, 'financeiro', 'ver');
     case 'orcamentos': case 'produtos': return pode(s, 'comercial', 'ver');
@@ -382,6 +391,20 @@ function conferirMaterial(m) {
   if (!CATEGORIAS_MATERIAL.some((c) => c.chave === m.categoria)) throw new Error('Categoria inválida.');
 }
 
+// Mesma conferência do banco (briefing_secoes_ok) para as perguntas.
+function conferirPerguntas(secoes) {
+  if (!Array.isArray(secoes)) throw new Error('Confira as perguntas.');
+  const ids = secoes.flatMap((x) => (x.perguntas ?? []).map((q) => q.id));
+  if (new Set(ids).size !== ids.length || ids.some((id) => !/^[a-z0-9_]{1,40}$/.test(id ?? ''))) throw new Error('Confira as perguntas.');
+  if (secoes.some((x) => (x.perguntas ?? []).some((q) => !q.pergunta?.trim()))) throw new Error('Confira as perguntas: cada uma precisa de texto, e as de escolha precisam de opções.');
+  const problema = ids.length ? conferirSecoes(secoes) : '';
+  if (problema) throw new Error(problema);
+}
+function conferirModelo(m) {
+  if (!String(m.titulo ?? '').trim() || m.titulo.length > 200 || (m.descricao ?? '').length > 5000) throw new Error('Confira o modelo: título até 200 letras, apresentação até 5 mil.');
+  conferirPerguntas(m.secoes);
+}
+
 const novoToken = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 function avisar(usuario_id, texto, tarefa_id, projeto_id = null) {
@@ -421,7 +444,13 @@ export async function inserir(tabela, dados) {
   } else if (tabela === 'briefings') {
     const projeto = banco.projetos.find((p) => p.id === linha.projeto_id);
     if (!projeto || !visivel('projetos', projeto, s) || !pode(s, 'projetos', 'editar')) negar();
+    conferirPerguntas(linha.perguntas?.secoes ?? []);
     Object.assign(linha, { token: novoToken(), status: 'aguardando', respostas: null, recebido_em: null, criado_por: eu });
+  } else if (tabela === 'briefing_modelos') {
+    if (!pode(s, 'projetos', 'editar')) negar();
+    Object.assign(linha, { descricao: '', secoes: [], ativo: true, ordem: 0, ...dados, id: dados.id ?? novoId().replace(/-/g, ''), criado_por: eu, criado_em: linha.criado_em, atualizado_em: linha.criado_em });
+    if (banco.briefing_modelos.some((m) => m.id === linha.id)) throw new Error('Já existe um modelo com esse código.');
+    conferirModelo(linha);
   } else if (tabela === 'lancamentos') {
     conferirLancamento(linha, s);
     if (linha.escopo === 'pessoal' ? !s.perfil.ativo : !pode(s, 'financeiro', 'criar')) negar();
@@ -496,6 +525,17 @@ export async function atualizar(tabela, id, mudancas) {
     mudancas = { ...mudancas, atualizado_em: new Date().toISOString() };
   } else if (tabela === 'clientes' || tabela === 'projetos') {
     if (!pode(s, tabela, 'editar')) negar();
+  } else if (tabela === 'briefings') {
+    // Igual ao banco: só título e perguntas, e só enquanto o cliente não respondeu.
+    if (!pode(s, 'projetos', 'editar') || linha.status !== 'aguardando') negar();
+    mudancas = { titulo: mudancas.titulo ?? linha.titulo, perguntas: mudancas.perguntas ?? linha.perguntas };
+    if (!String(mudancas.titulo).trim() || mudancas.titulo.length > 200) throw new Error('Escreva o título do briefing.');
+    conferirPerguntas(mudancas.perguntas?.secoes ?? []);
+  } else if (tabela === 'briefing_modelos') {
+    if (!pode(s, 'projetos', 'editar')) negar();
+    const { id: _i, criado_por: _p, criado_em: _c, ...resto } = mudancas;
+    mudancas = { ...resto, atualizado_em: new Date().toISOString() };
+    conferirModelo({ ...linha, ...mudancas });
   } else if (tabela === 'perfis') {
     if (!s.perfil.admin) {
       if (id !== s.perfil.id) negar();
@@ -571,6 +611,7 @@ export async function apagar(tabela, id) {
     clientes: () => pode(s, 'clientes', 'apagar'),
     projetos: () => pode(s, 'projetos', 'apagar'),
     briefings: () => pode(s, 'projetos', 'editar') && (linha.status === 'aguardando' || pode(s, 'projetos', 'apagar')),
+    briefing_modelos: () => pode(s, 'projetos', 'apagar'),
     lancamentos: () => linha.escopo === 'pessoal' || pode(s, 'financeiro', 'apagar'),
     orcamentos: () => pode(s, 'comercial', 'apagar'),
     produtos: () => pode(s, 'comercial', 'apagar'),

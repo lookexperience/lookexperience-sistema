@@ -1,7 +1,9 @@
 // Modelos de briefing da LOOK (marca e programa ao vivo), feitos a partir
-// dos briefings oficiais. Cada pergunta tem um "id" (seção e número) que
-// identifica a resposta. Ao gerar um link, o sistema guarda uma cópia do
-// modelo no briefing: mudar este arquivo não mexe nos que já foram enviados.
+// dos briefings oficiais. Desde a 0.13.0 os modelos ficam no banco (tabela
+// briefing_modelos) e são mudados pela tela "Modelos de briefing": este
+// arquivo é só o ponto de partida (o schema.sql e o modo demonstração
+// começam com ele). Mudar este arquivo NÃO muda os modelos do sistema no ar.
+// Cada pergunta tem um "id" (seção e número) que identifica a resposta.
 // Tipos: texto_curto, paragrafo, data, escala_1_5 (com rótulos),
 // escolha_unica e multipla_escolha (com opções; permite_outro abre um campo).
 export const MODELOS_BRIEFING = {
