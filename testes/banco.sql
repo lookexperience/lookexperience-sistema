@@ -454,8 +454,8 @@ select teste.ok(teste.linhas($$update briefings set perguntas = '{"secoes": [{"t
 select teste.ok(teste.linhas($$insert into briefings (projeto_id, modelo, titulo, perguntas) values ('20000000-0000-0000-0000-0000000000b1', 'marca', 'x', '{"secoes": [{"titulo": "x", "perguntas": [{"id": "a", "tipo": "inventado", "pergunta": "Um"}]}]}')$$) = -1, 'Link com tipo de pergunta inventado é recusado');
 
 -- Modelos de briefing (tela "Modelos de briefing")
-select teste.ok((select count(*) = 2 from briefing_modelos where id in ('marca', 'ao_vivo') and public.briefing_secoes_ok(secoes)), 'Os dois modelos que existiam já vêm no banco, com perguntas válidas');
-select teste.ok((select count(*) = 125 from briefing_modelos m, jsonb_array_elements(m.secoes) sec, jsonb_array_elements(sec -> 'perguntas')), 'Modelos do banco têm todas as 125 perguntas');
+select teste.ok((select count(*) = 3 from briefing_modelos where id in ('marca', 'ao_vivo', 'institucional') and public.briefing_secoes_ok(secoes)), 'Os três modelos já vêm no banco, com perguntas válidas');
+select teste.ok((select count(*) = 173 from briefing_modelos m, jsonb_array_elements(m.secoes) sec, jsonb_array_elements(sec -> 'perguntas')), 'Modelos do banco têm todas as 173 perguntas');
 select teste.ok(teste.linhas($$insert into briefing_modelos (id, titulo, secoes, criado_por, criado_em) values ('evento', 'Briefing de evento', '[{"titulo": "Evento", "ajuda": null, "perguntas": [{"id": "e1", "tipo": "data", "pergunta": "Data do evento", "obrigatoria": true}]}]', '00000000-0000-0000-0000-0000000000cc', '2000-01-01')$$) = 1, 'Admin cria modelo de briefing novo');
 select teste.ok((select criado_por = '00000000-0000-0000-0000-0000000000aa' and criado_em > '2020-01-01' from briefing_modelos where id = 'evento'), 'Autor e data do modelo são sempre de quem criou, agora');
 select teste.ok(teste.linhas($$update briefing_modelos set titulo = 'Briefing de evento — LOOK', secoes = secoes || '[{"titulo": "Público", "ajuda": "Quem vai", "perguntas": [{"id": "e2", "tipo": "escala_1_5", "pergunta": "Quanto é formal?", "rotulos": ["Nada", "Muito"]}]}]' where id = 'evento'$$) = 1, 'Admin muda título e acrescenta perguntas ao modelo');
@@ -472,7 +472,7 @@ select teste.ok(teste.linhas($$update briefing_modelos set titulo = 'x' where id
 select teste.ok(teste.linhas($$update briefings set titulo = 'x'$$) = 0, 'Freelancer não ajusta perguntas de briefing');
 select teste.como('00000000-0000-0000-0000-0000000000bb');
 select teste.ok((select count(*) = 1 from briefings where id = '40000000-0000-0000-0000-0000000000b1'), 'Gerente (vê projetos) acompanha o briefing');
-select teste.ok((select count(*) = 3 from briefing_modelos), 'Gerente (vê projetos) vê os modelos de briefing');
+select teste.ok((select count(*) = 4 from briefing_modelos), 'Gerente (vê projetos) vê os modelos de briefing');
 select teste.ok(teste.linhas($$update briefing_modelos set ativo = false where id = 'evento'$$) = 1, 'Gerente (edita projetos) muda modelo de briefing');
 select teste.ok(teste.linhas($$delete from briefing_modelos where id = 'evento'$$) = 0, 'Gerente (sem apagar projetos) não apaga modelo de briefing');
 select teste.como('00000000-0000-0000-0000-0000000000aa');

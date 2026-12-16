@@ -271,7 +271,7 @@ await teste('Admin: recebe aviso, o projeto sai de pendente e as respostas apare
 await teste('Admin: tela "Modelos de briefing" lista os modelos que já existiam', async () => {
   await ir('briefings');
   const texto = await p.textContent('.tabela.modelos-briefing');
-  confere(texto.includes('Briefing de marca') && texto.includes('Briefing de programa ao vivo'), 'modelos não aparecem');
+  confere(texto.includes('Briefing de marca') && texto.includes('Briefing de programa ao vivo') && texto.includes('Briefing de vídeo institucional'), 'modelos não aparecem');
   confere(texto.includes('perguntas'), 'sem contagem de perguntas');
 });
 
