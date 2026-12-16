@@ -1,7 +1,9 @@
-// Modelos de briefing da LOOK (marca e programa ao vivo), feitos a partir
-// dos briefings oficiais. Cada pergunta tem um "id" (seção e número) que
-// identifica a resposta. Ao gerar um link, o sistema guarda uma cópia do
-// modelo no briefing: mudar este arquivo não mexe nos que já foram enviados.
+// Modelos de briefing da LOOK (marca, programa ao vivo e vídeo institucional), feitos a partir
+// dos briefings oficiais. Desde a 0.13.0 os modelos ficam no banco (tabela
+// briefing_modelos) e são mudados pela tela "Modelos de briefing": este
+// arquivo é só o ponto de partida (o schema.sql e o modo demonstração
+// começam com ele). Mudar este arquivo NÃO muda os modelos do sistema no ar.
+// Cada pergunta tem um "id" (seção e número) que identifica a resposta.
 // Tipos: texto_curto, paragrafo, data, escala_1_5 (com rótulos),
 // escolha_unica e multipla_escolha (com opções; permite_outro abre um campo).
 export const MODELOS_BRIEFING = {
@@ -998,6 +1000,399 @@ export const MODELOS_BRIEFING = {
       "tipo": "paragrafo",
       "pergunta": "Algo mais que precisamos saber antes de começar?",
       "id": "s9p5"
+     }
+    ]
+   }
+  ]
+ },
+ "institucional": {
+  "id": "institucional",
+  "titulo": "Briefing de vídeo institucional — LOOK",
+  "descricao": "Este briefing reúne o que a LOOK precisa saber para criar o seu vídeo institucional: o motivo da produção, como a marca quer ser vista no mercado, quem vai assistir, a estrutura do vídeo (gancho, apresentação, introdução, conteúdo, chamada para ação e encerramento), onde vai ser publicado e o prazo. Leva cerca de 25 minutos. O que ainda não estiver decidido pode ficar em branco: definimos juntos na reunião de roteiro.\n\nLOOK Direção de Marca e Conteúdo · contato@lookexperience.com.br",
+  "secoes": [
+   {
+    "titulo": "Dados do cliente",
+    "ajuda": null,
+    "perguntas": [
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Nome da empresa",
+      "obrigatoria": true,
+      "id": "s1p1"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Quem aprova o vídeo (nome e cargo)",
+      "obrigatoria": true,
+      "id": "s1p2"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Contato (e-mail e WhatsApp)",
+      "obrigatoria": true,
+      "id": "s1p3"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Site e redes sociais",
+      "id": "s1p4"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Segmento e cidades onde atua",
+      "id": "s1p5"
+     }
+    ]
+   },
+   {
+    "titulo": "1. Por que este vídeo",
+    "ajuda": "Antes de pensar em cenas, precisamos entender o motivo da produção e o que você espera que mude depois que o vídeo estiver no ar.",
+    "perguntas": [
+     {
+      "tipo": "escolha_unica",
+      "pergunta": "Qual é o principal motivo da produção agora?",
+      "opcoes": [
+       "Apresentar a empresa a quem ainda não conhece",
+       "Reposicionar a marca (mudar como o mercado nos vê)",
+       "Lançamento, inauguração ou nova unidade",
+       "Aniversário ou marco da empresa",
+       "Apoiar o time comercial em reuniões e propostas",
+       "Atrair talentos / mostrar a cultura da empresa"
+      ],
+      "permite_outro": true,
+      "obrigatoria": true,
+      "id": "s2p1"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "O que aconteceu para vocês decidirem fazer este vídeo agora?",
+      "id": "s2p2"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "O que você espera que a pessoa sinta, pense ou faça depois de assistir?",
+      "obrigatoria": true,
+      "id": "s2p3"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Como você vai saber que o vídeo deu certo? (mais contatos, visitas no site, reuniões fechadas, seguidores...)",
+      "id": "s2p4"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Já fizeram vídeo institucional antes? O que funcionou e o que não funcionou?",
+      "id": "s2p5"
+     }
+    ]
+   },
+   {
+    "titulo": "2. A empresa e o posicionamento",
+    "ajuda": "O institucional fala com quem ainda não conhece a marca (topo do funil). Estas respostas guiam como a marca vai se apresentar no mercado.",
+    "perguntas": [
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Em uma frase: o que a empresa faz e para quem?",
+      "obrigatoria": true,
+      "id": "s3p1"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Qual é a história da empresa? Quem fundou, quando e por quê?",
+      "id": "s3p2"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Qual problema ou desejo do cliente vocês resolvem?",
+      "id": "s3p3"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "O que diferencia vocês dos concorrentes? Por que o cliente escolhe vocês?",
+      "obrigatoria": true,
+      "id": "s3p4"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Quem são os principais concorrentes?",
+      "id": "s3p5"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Como a empresa é vista hoje pelo mercado?",
+      "id": "s3p6"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Como vocês QUEREM ser vistos depois do vídeo?",
+      "obrigatoria": true,
+      "id": "s3p7"
+     },
+     {
+      "tipo": "multipla_escolha",
+      "pergunta": "Que palavras devem descrever a marca no vídeo? (até 3)",
+      "opcoes": [
+       "Confiável",
+       "Moderna",
+       "Tradicional",
+       "Próxima / acolhedora",
+       "Premium / sofisticada",
+       "Inovadora",
+       "Acessível",
+       "Técnica / especialista",
+       "Divertida",
+       "Sustentável"
+      ],
+      "permite_outro": true,
+      "id": "s3p8"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Números e provas que podemos mostrar (anos de mercado, clientes atendidos, prêmios, certificações, obras, depoimentos)",
+      "id": "s3p9"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Valores e jeito de trabalhar que não podem ficar de fora",
+      "id": "s3p10"
+     }
+    ]
+   },
+   {
+    "titulo": "3. Público do vídeo",
+    "ajuda": "Quem vai assistir normalmente ainda não conhece a empresa. Quanto mais claro o retrato dessa pessoa, mais certeiro o gancho.",
+    "perguntas": [
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Quem é a pessoa que você quer alcançar? (idade, profissão, cidade, se é empresa ou consumidor final)",
+      "obrigatoria": true,
+      "id": "s4p1"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "O que essa pessoa precisa, deseja ou teme em relação ao que vocês oferecem?",
+      "id": "s4p2"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Que dúvidas ou objeções ela costuma ter antes de comprar ou contratar?",
+      "id": "s4p3"
+     },
+     {
+      "tipo": "escala_1_5",
+      "pergunta": "Quanto essa pessoa já conhece a empresa hoje?",
+      "rotulos": [
+       "Nunca ouviu falar",
+       "Já conhece bem"
+      ],
+      "id": "s4p4"
+     }
+    ]
+   },
+   {
+    "titulo": "4. Estrutura do vídeo",
+    "ajuda": "Pense no vídeo em partes. Escreva o que já imagina; o que ficar em branco a LOOK propõe no roteiro.",
+    "perguntas": [
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Gancho (primeiros 3 segundos): qual frase, pergunta, imagem ou situação prenderia a atenção do seu público?",
+      "id": "s5p1"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Apresentação: como a empresa deve aparecer pela primeira vez? (fachada, equipe, fundador, produto em uso, logo...)",
+      "id": "s5p2"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Introdução: qual contexto ou problema o vídeo deve mostrar antes de falar da solução?",
+      "id": "s5p3"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Conteúdo: quais 3 mensagens principais o vídeo PRECISA passar?",
+      "obrigatoria": true,
+      "id": "s5p4"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Há produtos, serviços, processos ou bastidores que devem aparecer?",
+      "id": "s5p5"
+     },
+     {
+      "tipo": "escolha_unica",
+      "pergunta": "Call to action: o que a pessoa deve fazer no final?",
+      "opcoes": [
+       "Chamar no WhatsApp",
+       "Visitar o site",
+       "Seguir nas redes",
+       "Visitar a loja ou empresa",
+       "Pedir um orçamento",
+       "Apenas lembrar da marca"
+      ],
+      "permite_outro": true,
+      "obrigatoria": true,
+      "id": "s5p6"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Encerramento: como o vídeo deve terminar? (assinatura, slogan, logo, frase de impacto, contato)",
+      "id": "s5p7"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Tem slogan ou frase que deve aparecer?",
+      "id": "s5p8"
+     }
+    ]
+   },
+   {
+    "titulo": "5. Onde vai ser publicado e formato",
+    "ajuda": null,
+    "perguntas": [
+     {
+      "tipo": "multipla_escolha",
+      "pergunta": "Onde o vídeo vai ser publicado?",
+      "opcoes": [
+       "Instagram (feed / reels)",
+       "Stories",
+       "YouTube",
+       "Site",
+       "LinkedIn",
+       "TikTok",
+       "TV",
+       "Telão / eventos / feiras",
+       "Apresentações comerciais",
+       "WhatsApp"
+      ],
+      "permite_outro": true,
+      "obrigatoria": true,
+      "id": "s6p1"
+     },
+     {
+      "tipo": "multipla_escolha",
+      "pergunta": "Formatos necessários",
+      "opcoes": [
+       "Horizontal 16:9",
+       "Vertical 9:16",
+       "Quadrado 1:1",
+       "Versão curta (até 30 s) para anúncio"
+      ],
+      "permite_outro": true,
+      "id": "s6p2"
+     },
+     {
+      "tipo": "escolha_unica",
+      "pergunta": "Duração desejada da versão principal",
+      "opcoes": [
+       "Até 30 segundos",
+       "Até 1 minuto",
+       "1 a 2 minutos",
+       "2 a 3 minutos",
+       "A LOOK sugere"
+      ],
+      "id": "s6p3"
+     },
+     {
+      "tipo": "escolha_unica",
+      "pergunta": "Vai ter verba de anúncio para impulsionar?",
+      "opcoes": [
+       "Sim",
+       "Não",
+       "Ainda não sei"
+      ],
+      "id": "s6p4"
+     }
+    ]
+   },
+   {
+    "titulo": "6. Estilo e linguagem",
+    "ajuda": null,
+    "perguntas": [
+     {
+      "tipo": "multipla_escolha",
+      "pergunta": "Que linguagem combina com a marca?",
+      "opcoes": [
+       "Emocional / inspiradora",
+       "Direta / objetiva",
+       "Bem-humorada",
+       "Técnica / explicativa",
+       "Documental (pessoas reais contando)",
+       "Cinematográfica"
+      ],
+      "permite_outro": true,
+      "id": "s7p1"
+     },
+     {
+      "tipo": "multipla_escolha",
+      "pergunta": "Quem fala no vídeo?",
+      "opcoes": [
+       "Locução em off",
+       "Fundador / dono",
+       "Equipe",
+       "Clientes (depoimentos)",
+       "Só música e textos na tela",
+       "A LOOK sugere"
+      ],
+      "permite_outro": true,
+      "id": "s7p2"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Vídeos de referência que você gosta (links) e o que gosta em cada um",
+      "id": "s7p3"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "O que você NÃO quer de jeito nenhum no vídeo?",
+      "id": "s7p4"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "A marca tem manual de identidade, cores e fontes definidas? (link)",
+      "id": "s7p5"
+     }
+    ]
+   },
+   {
+    "titulo": "7. Produção e prazos",
+    "ajuda": null,
+    "perguntas": [
+     {
+      "tipo": "data",
+      "pergunta": "Data em que o vídeo PRECISA estar pronto",
+      "obrigatoria": true,
+      "id": "s8p1"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Por que essa data? (evento, lançamento, campanha...)",
+      "id": "s8p2"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Locais de gravação (endereços) e melhores dias e horários",
+      "id": "s8p3"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Pessoas que vão aparecer: já estão de acordo? Alguém precisa de autorização de imagem?",
+      "id": "s8p4"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Há restrições para gravar? (área restrita, uniforme, EPI, segredo industrial, horário de funcionamento)",
+      "id": "s8p5"
+     },
+     {
+      "tipo": "texto_curto",
+      "pergunta": "Quem acompanha a gravação pela empresa?",
+      "id": "s8p6"
+     },
+     {
+      "tipo": "paragrafo",
+      "pergunta": "Algo mais que precisamos saber antes de começar?",
+      "id": "s8p7"
      }
     ]
    }

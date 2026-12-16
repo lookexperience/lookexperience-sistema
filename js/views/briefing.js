@@ -1,7 +1,8 @@
 import { pode } from '../permissoes.js';
 import { esc, $, dataCurta, avisar } from '../util.js';
 import { abrirModal } from './modal.js';
-import { MODELOS_BRIEFING } from '../briefing-modelos.js';
+import { abrirEditorBriefing } from './briefing-editor.js';
+import { ordenarModelos } from './modelos-briefing.js';
 
 // Situação do briefing de cada projeto.
 export const BRIEFING_PROJETO = [
@@ -25,8 +26,11 @@ export async function ligarBriefings(ctx, projeto, alvo) {
   const db = ctx.db();
 
   async function desenhar() {
-    let lista;
-    try { lista = await db.listar('briefings', { projeto_id: projeto.id }); } catch (err) { alvo.innerHTML = `<span class="fraco">${esc(err.message)}</span>`; return; }
+    let lista; let modelos = [];
+    try {
+      [lista, modelos] = await Promise.all([db.listar('briefings', { projeto_id: projeto.id }), podeEditar ? db.listar('briefing_modelos') : []]);
+    } catch (err) { alvo.innerHTML = `<span class="fraco">${esc(err.message)}</span>`; return; }
+    modelos = ordenarModelos(modelos.filter((m) => m.ativo));
     const atual = ctx.projeto(projeto.id) ?? projeto;
     const alerta = atual.briefing === 'aguardando'
       ? `<div class="alerta-briefing">${lista.some((b) => b.status === 'aguardando') ? 'O cliente ainda não respondeu o briefing.' : 'Este projeto ainda não tem o briefing do cliente. Gere o link abaixo e mande para ele.'}</div>` : '';
@@ -36,17 +40,21 @@ export async function ligarBriefings(ctx, projeto, alvo) {
         ${b.status === 'recebido'
           ? '<button class="botao pequeno" data-ver-respostas>Ver respostas</button>'
           : `<input type="text" readonly class="link-briefing" value="${esc(linkBriefing(b))}" aria-label="Link do briefing">
-             <button class="botao pequeno" data-copiar>Copiar link</button>`}
+             <button class="botao pequeno" data-copiar>Copiar link</button>
+             ${podeEditar ? '<button class="botao pequeno sutil" data-editar-briefing>Editar perguntas</button>' : ''}`}
         ${podeEditar && (b.status === 'aguardando' || pode(s, 'projetos', 'apagar')) ? '<button class="botao pequeno sutil perigo" data-apagar-briefing>Apagar</button>' : ''}
       </div>`).join('');
-    const gerar = podeEditar ? `<div class="gerar-briefing">
-        <select id="modelo-briefing" aria-label="Modelo do briefing">${Object.values(MODELOS_BRIEFING).map((m) => `<option value="${esc(m.id)}">${esc(m.titulo)}</option>`).join('')}</select>
-        <button class="botao pequeno" id="gerar-briefing">+ Gerar link de briefing</button></div>` : '';
+    const gerar = !podeEditar ? '' : modelos.length ? `<div class="gerar-briefing">
+        <select id="modelo-briefing" aria-label="Modelo do briefing">${modelos.map((m) => `<option value="${esc(m.id)}">${esc(m.titulo)}</option>`).join('')}</select>
+        <button class="botao pequeno" id="gerar-briefing">+ Gerar link de briefing</button>
+        <a class="botao pequeno sutil" href="#/briefings">Modelos de briefing</a></div>`
+      : '<div class="gerar-briefing"><span class="fraco">Nenhum modelo de briefing na lista.</span> <a class="botao pequeno sutil" href="#/briefings">Criar modelo de briefing</a></div>';
     alvo.innerHTML = `<div class="anexos-topo"><h3>Briefing do cliente</h3><span class="fraco">O cliente responde pelo link, sem precisar de conta</span></div>
       ${alerta}${itens || '<span class="fraco">Nenhum briefing ainda.</span>'}${gerar}`;
 
     $('#gerar-briefing', alvo)?.addEventListener('click', async () => {
-      const modelo = MODELOS_BRIEFING[$('#modelo-briefing', alvo).value];
+      const modelo = modelos.find((m) => m.id === $('#modelo-briefing', alvo).value);
+      if (!modelo) return;
       try {
         await db.inserir('briefings', { projeto_id: projeto.id, modelo: modelo.id, titulo: modelo.titulo, perguntas: { descricao: modelo.descricao, secoes: modelo.secoes } });
         if (atual.briefing !== 'aguardando' && atual.briefing !== 'recebido') {
@@ -60,6 +68,19 @@ export async function ligarBriefings(ctx, projeto, alvo) {
     alvo.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', async () => {
       const campo = b.closest('.briefing-item').querySelector('.link-briefing');
       try { await navigator.clipboard.writeText(campo.value); avisar('Link copiado'); } catch { campo.select(); avisar('Selecione e copie o link (Ctrl+C)'); }
+    }));
+    alvo.querySelectorAll('[data-editar-briefing]').forEach((b) => b.addEventListener('click', () => {
+      const briefing = lista.find((x) => x.id === b.closest('[data-briefing]').dataset.briefing);
+      abrirEditorBriefing({
+        janela: 'Editar perguntas do link',
+        aviso: 'O link continua o mesmo: o cliente vê as perguntas novas ao abrir (ou recarregar) a página. Respostas que ele já digitou e ainda não enviou continuam nas perguntas que ficaram. O modelo não muda.',
+        dados: { titulo: briefing.titulo, descricao: briefing.perguntas?.descricao ?? '', secoes: briefing.perguntas?.secoes ?? [] },
+        salvar: async (dados) => {
+          await db.atualizar('briefings', briefing.id, { titulo: dados.titulo, perguntas: { descricao: dados.descricao, secoes: dados.secoes } });
+          avisar('Perguntas do briefing salvas');
+          await desenhar();
+        },
+      });
     }));
     alvo.querySelectorAll('[data-ver-respostas]').forEach((b) => b.addEventListener('click', () => {
       verRespostas(ctx, lista.find((x) => x.id === b.closest('[data-briefing]').dataset.briefing), projeto);
