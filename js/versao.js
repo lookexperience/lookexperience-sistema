@@ -2,6 +2,18 @@
 // entrada no topo desta lista; a tela "Sobre o sistema" mostra tudo.
 export const HISTORICO = [
   {
+    versao: '0.14.0',
+    data: '2026-12-22',
+    titulo: 'Modelos de roteiro',
+    itens: [
+      'Na tela "Execução", novo quadro "Modelos de roteiro (Word)" com os 4 modelos para baixar',
+      '1. Roteiro para o cliente: só a ideia, com campo de aprovação, assinatura e rodadas de ajuste',
+      '2. Roteiro técnico em formato de cinema (cena, ação, personagem, fala, locução, texto na tela)',
+      '3. Roteiro técnico em duas colunas (imagem x som), para Reels, propaganda e telão',
+      '4. Decupagem e ordem do dia: lista de planos, cronograma, equipe e checklist para levar impresso',
+    ],
+  },
+  {
     versao: '0.13.0',
     data: '2026-12-16',
     titulo: 'Modelos de briefing editáveis',
