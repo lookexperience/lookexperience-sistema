@@ -1577,6 +1577,17 @@ await teste('Execução: mostra as próximas gravações com checklist e equipe'
   await p.screenshot({ path: join(CAPTURAS, 'execucao.png') });
 });
 
+await teste('Execução: modelos de roteiro em Word para baixar', async () => {
+  await comoUsuario('u-pablo');
+  await ir('execucao');
+  const links = await p.locator('.modelos-roteiro a[download]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  igual(links.length, 4, 'quatro modelos');
+  for (const href of links) {
+    const r = await p.request.get(new URL(href, p.url()).href);
+    confere(r.ok() && (await r.body()).subarray(0, 2).toString() === 'PK', `arquivo não abre: ${href}`);
+  }
+});
+
 await teste('Execução: agenda gravação com equipe, equipamento e checklist pronto', async () => {
   await ir('execucao');
   await p.click('#nova-gravacao');

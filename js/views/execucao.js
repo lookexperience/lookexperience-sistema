@@ -9,6 +9,15 @@ import { avatares, corCliente } from './comum.js';
 import { STATUS_EQUIPAMENTO } from './equipamentos.js';
 
 const tela = { filtro: 'proximas' };
+
+// Modelos de roteiro em Word (pasta modelos/roteiro). O fluxo: o cliente aprova
+// o 1, a equipe escreve o 2 ou o 3 e leva a decupagem (4) impressa na gravação.
+export const MODELOS_ROTEIRO = [
+  { arquivo: '1-roteiro-para-o-cliente.docx', nome: '1. Roteiro para o cliente', uso: 'Só a ideia, para o cliente aprovar e assinar' },
+  { arquivo: '2-roteiro-tecnico-cinema.docx', nome: '2. Roteiro técnico (cinema)', uso: 'Quando alguém fala, atua ou conta uma história' },
+  { arquivo: '3-roteiro-tecnico-duas-colunas.docx', nome: '3. Roteiro técnico (duas colunas)', uso: 'Imagem de um lado, locução e texto do outro: Reels, propaganda, telão' },
+  { arquivo: '4-decupagem-e-ordem-do-dia.docx', nome: '4. Decupagem e ordem do dia', uso: 'Lista de planos, horários, equipe e checklist, para levar impresso' },
+];
 const FILTROS = [
   { chave: 'proximas', nome: 'Próximas' },
   { chave: 'realizada', nome: 'Realizadas' },
@@ -60,7 +69,13 @@ export async function render(el, ctx) {
     <div class="cabecalho"><div><div class="sobre">Execução</div><h1>Gravações</h1></div>
       ${pode(s, 'execucao', 'criar') ? '<button class="botao primario" id="nova-gravacao">+ Nova gravação</button>' : ''}</div>
     <div class="abas abas-orc">${FILTROS.map((f) => `<button class="aba ${tela.filtro === f.chave ? 'ativa' : ''}" data-filtro="${f.chave}">${f.nome}</button>`).join('')}</div>
-    <div class="painel lista-gravacoes">${dias || `<div class="vazio">${todas.length ? 'Nenhuma gravação neste filtro.' : 'Nenhuma gravação agendada ainda.'}</div>`}</div>`;
+    <div class="painel lista-gravacoes">${dias || `<div class="vazio">${todas.length ? 'Nenhuma gravação neste filtro.' : 'Nenhuma gravação agendada ainda.'}</div>`}</div>
+    <details class="painel modelos-roteiro" style="margin-top:22px">
+      <summary>Modelos de roteiro (Word)</summary>
+      <p class="mudo" style="margin:10px 0 12px">Baixe, salve uma cópia com o nome do cliente e do vídeo e preencha. Os títulos usam as fontes Anton e Atkinson Hyperlegible (pasta Fontes em Materiais).</p>
+      <table class="tabela"><tbody>${MODELOS_ROTEIRO.map((m) => `<tr><td><b>${esc(m.nome)}</b><div class="fraco">${esc(m.uso)}</div></td>
+        <td style="text-align:right"><a class="botao pequeno" href="modelos/roteiro/${esc(m.arquivo)}" download>Baixar</a></td></tr>`).join('')}</tbody></table>
+    </details>`;
 
   const redesenhar = () => render(el, ctx);
   $$('[data-filtro]', el).forEach((b) => b.addEventListener('click', () => { tela.filtro = b.dataset.filtro; redesenhar(); }));
